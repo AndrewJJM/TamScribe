@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tamscribe"
+version = "0.1.0"
+description = "CLI tool that extracts audio from long Tamil videos and transcribes the spoken parts with the Gemini API, skipping silence and songs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Andrew" }]
+keywords = ["transcription", "tamil", "gemini", "ffmpeg", "cli", "automation"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "typer>=0.12",
+    "google-genai>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+tamscribe = "tamscribe.cli:app"
+
+[project.urls]
+Repository = "https://github.com/andjohnmurugan/tamscribe"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tamscribe"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# B008: Typer's Option/Argument defaults are function calls by design.
+"src/tamscribe/cli.py" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: tests that require a real ffmpeg binary",
+]
