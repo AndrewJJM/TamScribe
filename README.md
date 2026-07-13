@@ -6,8 +6,7 @@ segments to the **Gemini API**, and stitches the results back together on the
 original video's timeline — skipping silence entirely and marking songs as
 `[பாடல்]` instead of transcribing them.
 
-Built for the real-world case of 45+ minute recordings (talks, sermons, lectures)
-that contain long pauses and devotional songs.
+Built for the real-world case of 45+ minute recordings.
 
 ## How it works
 
@@ -68,6 +67,8 @@ pip install .
 No local Python or ffmpeg needed — everything runs inside the image.
 
 ```bash
+git clone https://github.com/andjohnmurugan/tamscribe.git
+cd tamscribe
 docker build -t tamscribe .
 
 # Mount the directory containing your video to /data, pass your Gemini
