@@ -6,8 +6,7 @@ segments to the **Gemini API**, and stitches the results back together on the
 original video's timeline — skipping silence entirely and marking songs as
 `[பாடல்]` instead of transcribing them.
 
-Built for the real-world case of 45+ minute recordings (talks, sermons, lectures)
-that contain long pauses and devotional songs.
+Built for the real-world case of 45+ minute recordings.
 
 ## How it works
 
@@ -51,7 +50,7 @@ to emit a single `[MM:SS] [பாடல்]` marker for sung passages instead of
 
 ## Requirements
 
-- Python ≥ 3.10
+- Python ≥ 3.13
 - [ffmpeg](https://ffmpeg.org/) on your `PATH`
 - A [Gemini API key](https://aistudio.google.com/apikey)
 
@@ -62,6 +61,27 @@ git clone https://github.com/andjohnmurugan/tamscribe.git
 cd tamscribe
 pip install .
 ```
+
+## Docker
+
+No local Python or ffmpeg needed — everything runs inside the image.
+
+```bash
+git clone https://github.com/andjohnmurugan/tamscribe.git
+cd tamscribe
+docker build -t tamscribe .
+
+# Mount the directory containing your video to /data, pass your Gemini
+# API key, then reference the video by name (relative to /data).
+docker run --rm \
+  -e GEMINI_API_KEY \
+  -v "$(pwd):/data" \
+  tamscribe my_talk.mp4 --dry-run
+```
+
+The transcript (`my_talk.ta.txt`) and the `.tamscribe` checkpoint directory
+are written back into the mounted directory. On Windows PowerShell, replace
+`$(pwd)` with `${PWD}`.
 
 ## Usage
 
@@ -127,9 +147,9 @@ ruff check .
 pytest            # integration tests auto-skip if ffmpeg is missing
 ```
 
-CI runs lint + the test matrix (Python 3.10–3.12, with ffmpeg installed) on
-every push; pushing a `v*` tag builds the package and attaches it to a GitHub
-Release.
+CI runs three jobs on every push — lint, tests (Python 3.13, with ffmpeg
+installed), and a Docker build + smoke test; pushing a `v*` tag builds the
+package and attaches it to a GitHub Release.
 
 ## License
 

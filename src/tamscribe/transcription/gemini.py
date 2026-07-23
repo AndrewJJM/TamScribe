@@ -16,15 +16,13 @@ import logging
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any
 
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
 
 log = logging.getLogger(__name__)
-
-T = TypeVar("T")
 
 TRANSCRIBE_PROMPT = """\
 You are a professional Tamil transcriptionist. Listen to the attached audio and
@@ -50,7 +48,7 @@ class TranscriptionError(RuntimeError):
     """Raised when a chunk cannot be transcribed after retries."""
 
 
-def _retry(fn: Callable[[], T], *, attempts: int = 4, base_delay: float = 5.0) -> T:
+def _retry[T](fn: Callable[[], T], *, attempts: int = 4, base_delay: float = 5.0) -> T:
     """Call ``fn``, retrying transient API errors with exponential backoff."""
     for attempt in range(attempts):
         try:

@@ -76,10 +76,9 @@ def parse_silencedetect(ffmpeg_stderr: str) -> list[Interval]:
     for line in ffmpeg_stderr.splitlines():
         if match := _SILENCE_START.search(line):
             pending_start = max(0.0, float(match.group(1)))
-        elif match := _SILENCE_END.search(line):
-            if pending_start is not None:
-                intervals.append(Interval(pending_start, float(match.group(1))))
-                pending_start = None
+        elif (match := _SILENCE_END.search(line)) and pending_start is not None:
+            intervals.append(Interval(pending_start, float(match.group(1))))
+            pending_start = None
     if pending_start is not None:
         intervals.append(Interval(pending_start, float("inf")))
     return intervals
