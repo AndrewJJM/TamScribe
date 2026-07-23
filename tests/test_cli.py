@@ -1,5 +1,7 @@
 """CLI tests: help output, version, and a full --dry-run against real ffmpeg."""
 
+import re
+
 from typer.testing import CliRunner
 
 from tamscribe import __version__
@@ -8,11 +10,16 @@ from tests.conftest import ffmpeg_available
 
 runner = CliRunner()
 
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
 
 def test_help():
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    assert "--dry-run" in result.output
+    # Rich (via Typer) colorizes --help and, on CI (GITHUB_ACTIONS=true),
+    # forces color even without a real terminal, splitting option names
+    # like "--dry-run" across separate ANSI-wrapped segments.
+    assert "--dry-run" in _ANSI_RE.sub("", result.output)
 
 
 def test_version():
